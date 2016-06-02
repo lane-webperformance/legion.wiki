@@ -1,6 +1,5 @@
 
-In this example we'll use legion to make a few HTTP requests and measure the response time. This example uses legion
-and node-fetch, a promise-based HTTP client API.
+In this example we'll use legion to make a few HTTP requests and measure the response time. We'll be using legion-io-fetch as an instrumented HTTP client. legion-io-fetch is in turn based on node-fetch, a promise-based HTTP client.
 
 	npm init
 	npm install --save https://github.com/lane-webperformance/legion.git#v0.0.4
