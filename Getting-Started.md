@@ -3,8 +3,8 @@ In this example we'll use legion to make a few HTTP requests and measure the res
 and node-fetch, a promise-based HTTP client API.
 
 	npm init
-	npm install --save https://github.com/lane-webperformance/legion.git#v0.0.3
-	npm install --save https://github.com/lane-webperformance/legion-io-fetch.git#v0.0.4
+	npm install --save https://github.com/lane-webperformance/legion.git#v0.0.4
+	npm install --save https://github.com/lane-webperformance/legion-io-fetch.git#v0.0.6
 
 Having done this, edit your project's index file:
 
