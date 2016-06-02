@@ -1,1 +1,4 @@
-Welcome to the legion wiki!
+Topics
+------
+
+(Getting Started)[https://github.com/lane-webperformance/legion/wiki/Getting-Started]
