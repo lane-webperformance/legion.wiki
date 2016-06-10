@@ -1,32 +1,72 @@
 
-In this example we'll use legion to make a few HTTP requests and measure the response time. We'll be using legion-io-fetch as an instrumented HTTP client. legion-io-fetch is in turn based on node-fetch, a promise-based HTTP client.
+In this tutorial we will:
 
-	npm init
-	npm install --save https://github.com/lane-webperformance/legion.git#v0.0.4
-	npm install --save https://github.com/lane-webperformance/legion-io-fetch.git#v0.0.6
+1. Set up a web server.
+2. Use Legion to make HTTP requests to the web server.
+3. Measure the time it takes for the server to response.
+4. Talk about how to interpret the results.
 
-Having done this, edit your project's index file:
+We'll be using the legion-starter-pack, an npm shrinkwrapped package containing stable versions of all of the tools.
 
-	var L = require('legion');
-	var fetch = require('legion-io-fetch');
+	git clone https://github.com/lane-webperformance/legion-starter-pack.git#v0.0.4
 
-	var testcase = fetch.text("http://demo6.webperformance.com")
-                .chain(fetch.text("https://demo6.webperformance.com"));
+Having done this, you'll find examples in the _examples_ directory, or you can code up this example from scratch by editing the mostly-blank skeleton testcase named simply _testcase.js_. Start by requiring legion and legion-io-fetch:
 
-        L.run(5,testcase).log();
+	const L = require('legion');
+	const fetch = require('legion-io-fetch');
 
-These requests will go to demo6.webperformance.com, a site which
-my employer, Web Performance, Inc, set up to absorb load test
-traffic from prospective users who don't yet have a testable
-system of their own. Feel free to burn it to the ground. :)
+Legion is the base library. With it, you can build and run testcases, and also add setup and shutdown hooks, if you need them. Testcases built in this way also contain a special main() method that makes it easy to launch your testcase from the command line.
 
-It just so happens that demo6.webperformance.com uses a self-signed
-certificate. This means that all of our HTTPS requests will fail, which
-will be convenient for the purpose of this demonstration.
+	const obstacle = require('legion-obstacle-course');
 
-When you run this, it'll make ten requests to the target site: five using HTTP
-and five using HTTPS. It will average up the response times and print a result. I've
-snipped and simplified the output a little bit to make it easier to talk about:
+The Legion Obstacle Course isn't something we would use in serious testcase development. It's just a goofy little web server with a variety of apps that we can use as pedagogical examples. In this situation, our testcase is so simple that we'll just be loading the main index page.
+
+The next lines just set up the details for our test server. Some of this will look a lot like setting up an express.js server, because that's exactly what we're doing.
+
+	const port = 8500;
+	const host = 'http://localhost:' + port;
+	const secure_host = 'https://localhost:' + port;
+	let server = null; 
+
+The next sequence of fluent calls will (1) create a testcase, (2) add a hook to start the test server before the test, and (3) add a hook to gracefully shut down the test server after the test.
+
+	L.create()
+
+	  .before(() => {
+	    server = obstacle.listen(port);
+	  })
+	
+	  .after(() => {
+	    server.close();
+	    server = null;
+	  })
+
+Now we're ready to describe the testcase itself. This testcase does two things. First, it makes a request to http://localhost:8500/. That request will succeed. Then, it makes a request to the same address using HTTPS. Since express doesn't accept HTTPS requests out-of-the-box, this second request will fail.
+
+	  .testcase(L.of()
+	    .chain(fetch.text(host))
+	    .chain(fetch.text(secure_host)))
+
+Let's break this down a bit. The call to testcase() sets the particular testcase that we want to run. L.of() starts an empty testcase -- it's actually equivalent to L.of(undefined). Each call to chain() adds another step to the testcase. New users may think of chain() in much the same way that we think of then() in promises. Calls to fetch.text make HTTP requests and return the response content as text.
+
+If we were writing the same code using fetch, it would look kindof like this (not actually part of the example):
+
+	Promise.resolve()
+	  .then(fetch(host))
+	  .then(res => res.text())
+	  .then(fetch(secure_host))
+	  .then(res => res.text())
+
+The difference is that our version is a little more compact, but, more importantly, it has a lot of instrumentation to measure how long each call takes to complete. It also implicitly runs in parallel.
+
+There's one last line in our example, which looks like this:
+
+	  .main();
+
+This is optional, and there other ways to do it, but the main() method acts like the main method in any executable program. It parses the command line arguments, executes your testcase, and prints the result to standard out. If there's a serious error, one which causes the test not to complete, it will also set the status code of the process.
+
+Remainder of this document still to be edited
+---------------------------------------------
 
 	"protocol": {
 	  "http": {
