@@ -10,26 +10,26 @@ In this tutorial we will:
 
 ### Getting Started
 
-We'll be using the legion-starter-pack, an npm shrinkwrapped package containing stable versions of all of the tools.
+We'll be using the [legion-starter-pack](https://github.com/lane-webperformance/legion-starter-pack), an npm shrinkwrapped package containing stable versions of all of the tools.
 
-	git clone https://github.com/lane-webperformance/legion-starter-pack.git#v0.0.4
+	git clone https://github.com/lane-webperformance/legion-starter-pack.git
 
 Having done this, you'll find examples in the _examples_ directory, or you can code up this example from scratch by editing the mostly-blank skeleton testcase named simply _testcase.js_.
 
-We'll start by requiring legion and legion-io-fetch:
+We'll start by requiring [legion](https://github.com/lane-webperformance/legion) and [legion-io-fetch](https://github.com/lane-webperformance/legion-io-fetch):
 
 	const L = require('legion');
 	const fetch = require('legion-io-fetch');
 
-Legion is the base library. With it, you can build and run testcases, and also add setup and shutdown hooks if you need them. Testcases built in this way contain a special main() method that makes it easy to launch your testcase from the command line. Legion-io-fetch is an instrumented wrapper based on the new fetch standard.
+Legion is the base library. With it, you can build and run testcases, and also add setup and shutdown hooks if you need them. Testcases built in this way contain a special main() method that makes it easy to launch your testcase from the command line. Legion-io-fetch is an instrumented wrapper based on [node-fetch](https://www.npmjs.com/package/node-fetch), which in turn is based on the new [fetch standard](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API).
 
 ### Setting up the Test Server
 
 	const obstacle = require('legion-obstacle-course');
 
-The Legion Obstacle Course isn't something we would use in serious testcase development. It's a trivial web server with a variety of apps that we can use as pedagogical examples. In this situation, our testcase is extremely simple: we'll just be loading the main index page.
+The [Legion Obstacle Course](https://github.com/lane-webperformance/legion-obstacle-course) isn't something we would use in serious testcase development. It's a trivial web server with a variety of apps that we can use as pedagogical examples. In this situation, our testcase is extremely simple: we'll just load the root index document.
 
-The next lines set up the details for our test server. Some of this will look a lot like setting up an express.js server, because that's exactly what we're doing.
+The next lines set up the details for our test server. Some of this will look a lot like setting up an [express.js](http://expressjs.com/) server, because that's exactly what we're doing.
 
 	const port = 8500;
 	const host = 'http://localhost:' + port;
@@ -51,20 +51,20 @@ The next sequence of fluent calls will (1) create a testcase, (2) add a hook to 
 
 ### Defining the Testcase
 
-Now we're ready to describe the testcase itself. This testcase will make one request using HTTP and another using HTTPS. Since express doesn't accept HTTPS requests out-of-the-box, this second request will fail.
+Now we're ready to describe the testcase itself. This testcase will make one request using HTTP and another using HTTPS. Since our test server (express) doesn't accept HTTPS requests out-of-the-box, this second request will fail.
 
 	  .testcase(fetch.text(host)
 	     .chain(fetch.text(secure_host)))
 
-Let's break this down a bit. The call to testcase() sets the particular testcase that we want to run. The first call to fetch.text makes the HTTP request. Then we chain a second call to make the HTTPS request. New users may understand chain() in much the same way that we use then() with promises.
+Let's break this down a bit. The call to testcase() sets the particular testcase that we want to run. The first call to fetch.text makes the HTTP request. Then we chain a second call to make the HTTPS request. New users may understand chain() in much the same way that we use then() with [promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise). In fact, legion relies heavily on promises for its implementation, the chain() method will accept arbitrary functions that return promises.
 
-If we were writing the same code using fetch, it would look kindof like this (not actually part of the example):
+If we were writing the same code using fetch and promises, it would look kindof like this (not actually part of the example):
 
 	Promise.resolve()
 	  .then(fetch(host)).then(res => res.text())
 	  .then(fetch(secure_host)).then(res => res.text())
 
-The difference is that our version is a little more compact, but, more importantly, it has a lot of instrumentation to measure how long each call takes to complete.
+The difference is that our version is a little more compact, but, more importantly, our version gets a lot of free instrumentation to measure how long each call takes to complete.
 
 ### Running the Testcase
 
@@ -82,37 +82,78 @@ If you want to run multiple simultaneous users, try this, which will run the tes
 
 ### Output
 
-	"protocol": {
-	  "http": {
-	    "value$max": 5370,  // slowest response time (in milliseconds)
-	    "value$min": 117,   // fastest response time (in milliseconds)
-	    "time$max": 1462216657694,
-	    "time$min": 1462216652466,
-	    "total$sum": 13307, // total of all response times
-	    "count$sum": 10,    // number of responses (5 HTTP and 5 HTTPS)
-                                // Giving an average response time of 1.33 seconds.
-	    "tags": {
-	      "outcome": {
-	        "success": {    // Statistics for successful HTTP requests.
-	          "value$max": 5370,
-	          "value$min": 492,
-	          "time$max": 1462216657357,
-	          "time$min": 1462216652466,
-	          "total$sum": 7494,
-	          "count$sum": 5
-	        },
-	        "failure": {    // Statistics for failed HTTP requests.
-	          "value$max": 5117,
-	          "value$min": 117,
-	          "time$max": 1462216657694,
-	          "time$min": 1462216652632,
-	          "total$sum": 5813,
-	          "count$sum": 5
+After running the test, we get a large JSON object as output. I've pasted an important fragment of that output here to use as an example. The protocol:http(s) tag describes all response times associated with the HTTP protocol. Of particular interest are the sub-sections that break down our results by outcome:success and outcome:failure.
+
+	   "protocol": {
+	      "http(s)": {
+	        "value$max": 183,
+	        "value$min": 68,
+	        "time$max": 1465850681739,
+	        "time$min": 1465850681507,
+	        "total$sum": 2502,
+	        "count$sum": 20,
+	        "tags": {
+	          "everything": {
+	            "everything": {
+	              "value$max": 183,
+	              "value$min": 68,
+	              "time$max": 1465850681739,
+	              "time$min": 1465850681507,
+	              "total$sum": 2502,
+	              "count$sum": 20
+	            }
+	          },
+	          "testcase": {
+	            "run": {
+	              "value$max": 183,
+	              "value$min": 68,
+	              "time$max": 1465850681739,
+	              "time$min": 1465850681507,
+	              "total$sum": 2502,
+	              "count$sum": 20
+	            }
+	          },
+	          "legion-io-fetch-version": {
+	            "0.0.7": {
+	              "value$max": 183,
+	              "value$min": 68,
+	              "time$max": 1465850681739,
+	              "time$min": 1465850681507,
+	              "total$sum": 2502,
+	              "count$sum": 20
+	            }
+	          },
+	          "protocol": {
+	            "http(s)": {
+	              "value$max": 183,
+	              "value$min": 68,
+	              "time$max": 1465850681739,
+	              "time$min": 1465850681507,
+	              "total$sum": 2502,
+	              "count$sum": 20
+	            }
+	          },
+	          "outcome": {
+	            "success": {
+	              "value$max": 183,
+	              "value$min": 68,
+	              "time$max": 1465850681623,
+	              "time$min": 1465850681507,
+	              "total$sum": 1337,
+	              "count$sum": 10
+	            },
+	            "failure": {
+	              "value$max": 125,
+	              "value$min": 105,
+	              "time$max": 1465850681739,
+	              "time$min": 1465850681635,
+	              "total$sum": 1165,
+	              "count$sum": 10
+	            }
+	          }
 	        }
 	      }
 	    }
-	  }
-	}
 
 One important note:
 
