@@ -1,27 +1,35 @@
 
+### Introduction
+
 In this tutorial we will:
 
 1. Set up a web server.
 2. Use Legion to make HTTP requests to the web server.
-3. Measure the time it takes for the server to response.
+3. Measure the time it takes for the server to respond.
 4. Talk about how to interpret the results.
+
+### Getting Started
 
 We'll be using the legion-starter-pack, an npm shrinkwrapped package containing stable versions of all of the tools.
 
 	git clone https://github.com/lane-webperformance/legion-starter-pack.git#v0.0.4
 
-Having done this, you'll find examples in the _examples_ directory, or you can code up this example from scratch by editing the mostly-blank skeleton testcase named simply _testcase.js_. Start by requiring legion and legion-io-fetch:
+Having done this, you'll find examples in the _examples_ directory, or you can code up this example from scratch by editing the mostly-blank skeleton testcase named simply _testcase.js_.
+
+We'll start by requiring legion and legion-io-fetch:
 
 	const L = require('legion');
 	const fetch = require('legion-io-fetch');
 
-Legion is the base library. With it, you can build and run testcases, and also add setup and shutdown hooks, if you need them. Testcases built in this way also contain a special main() method that makes it easy to launch your testcase from the command line.
+Legion is the base library. With it, you can build and run testcases, and also add setup and shutdown hooks if you need them. Testcases built in this way contain a special main() method that makes it easy to launch your testcase from the command line. Legion-io-fetch is an instrumented wrapper based on the new fetch standard.
+
+### Setting up the Test Server
 
 	const obstacle = require('legion-obstacle-course');
 
-The Legion Obstacle Course isn't something we would use in serious testcase development. It's just a goofy little web server with a variety of apps that we can use as pedagogical examples. In this situation, our testcase is so simple that we'll just be loading the main index page.
+The Legion Obstacle Course isn't something we would use in serious testcase development. It's a trivial web server with a variety of apps that we can use as pedagogical examples. In this situation, our testcase is extremely simple: we'll just be loading the main index page.
 
-The next lines just set up the details for our test server. Some of this will look a lot like setting up an express.js server, because that's exactly what we're doing.
+The next lines set up the details for our test server. Some of this will look a lot like setting up an express.js server, because that's exactly what we're doing.
 
 	const port = 8500;
 	const host = 'http://localhost:' + port;
@@ -41,32 +49,38 @@ The next sequence of fluent calls will (1) create a testcase, (2) add a hook to 
 	    server = null;
 	  })
 
-Now we're ready to describe the testcase itself. This testcase does two things. First, it makes a request to http://localhost:8500/. That request will succeed. Then, it makes a request to the same address using HTTPS. Since express doesn't accept HTTPS requests out-of-the-box, this second request will fail.
+### Defining the Testcase
 
-	  .testcase(L.of()
-	    .chain(fetch.text(host))
-	    .chain(fetch.text(secure_host)))
+Now we're ready to describe the testcase itself. This testcase will make one request using HTTP and another using HTTPS. Since express doesn't accept HTTPS requests out-of-the-box, this second request will fail.
 
-Let's break this down a bit. The call to testcase() sets the particular testcase that we want to run. L.of() starts an empty testcase -- it's actually equivalent to L.of(undefined). Each call to chain() adds another step to the testcase. New users may think of chain() in much the same way that we think of then() in promises. Calls to fetch.text make HTTP requests and return the response content as text.
+	  .testcase(fetch.text(host)
+	     .chain(fetch.text(secure_host)))
+
+Let's break this down a bit. The call to testcase() sets the particular testcase that we want to run. The first call to fetch.text makes the HTTP request. Then we chain a second call to make the HTTPS request. New users may understand chain() in much the same way that we use then() with promises.
 
 If we were writing the same code using fetch, it would look kindof like this (not actually part of the example):
 
 	Promise.resolve()
-	  .then(fetch(host))
-	  .then(res => res.text())
-	  .then(fetch(secure_host))
-	  .then(res => res.text())
+	  .then(fetch(host)).then(res => res.text())
+	  .then(fetch(secure_host)).then(res => res.text())
 
-The difference is that our version is a little more compact, but, more importantly, it has a lot of instrumentation to measure how long each call takes to complete. It also implicitly runs in parallel.
+The difference is that our version is a little more compact, but, more importantly, it has a lot of instrumentation to measure how long each call takes to complete.
+
+### Running the Testcase
 
 There's one last line in our example, which looks like this:
 
 	  .main();
 
-This is optional, and there other ways to do it, but the main() method acts like the main method in any executable program. It parses the command line arguments, executes your testcase, and prints the result to standard out. If there's a serious error, one which causes the test not to complete, it will also set the status code of the process.
+This is optional, and there other ways to do it, but the main() method acts like the main method in any executable program. It parses the command line arguments, executes your testcase, and prints the result to standard out. If there's a serious error, one which causes the test not to complete, it will also set the status code of the process. Because of the call to main, we can run our testcase like this:
 
-Remainder of this document still to be edited
----------------------------------------------
+	node testcase.js
+
+If you want to run multiple simultaneous users, try this, which will run the testcase 10 times in parallel:
+
+	node testcase.js -n 10
+
+### Output
 
 	"protocol": {
 	  "http": {
