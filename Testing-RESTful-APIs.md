@@ -10,7 +10,7 @@ This tutorial corresponds to example #2 in the [legion-starter-pack](https://git
 1. Introduce a new app in legion-obstacle-course (our toy server for these tutorials) called "ticket."
 2. Use legion to make RESTful JSON calls to the toy server.
 
-### The Ticket App
+### The RESTful Legion
 
 Instead of using the raw legion-io-fetch API, we'll be using a tiny convenience-version of the API designed for RESTful JSON.
 
@@ -18,7 +18,7 @@ Instead of using the raw legion-io-fetch API, we'll be using a tiny convenience-
 
 Unlike the core fetch API, which is completely generic, this rest API specializes to the various RESTful HTTP methods (GET, POST, PUT, PATCH, DELETE) as individual javascript function calls. It also automatically stringifies and uploads your javascript objects as JSON content for all methods except GET.
 
-### Introducing the Ticket App
+### The Ticket App
 
 The ticket app (/ticket) is a part of [legion-obstacle-course](https://github.com/lane-webperformance/legion-obstacle-course) that lets us create and redeem tickets. By calling /ticket/new we get a JSON object with a new ticket number. By calling /ticket/redeem we can redeem the same ticket. Tickets can only be redeemed once. In real life, a ticket might be a session identifier, and redeeming the ticket might mean closing the session.
 
