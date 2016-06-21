@@ -14,7 +14,7 @@ We'll be using the [legion-starter-pack](https://github.com/lane-webperformance/
 
 	git clone https://github.com/lane-webperformance/legion-starter-pack.git
 
-Having done this, you'll find examples in the _examples_ directory, or you can code up this example from scratch by editing the mostly-blank skeleton testcase named simply _testcase.js_.
+Having done this, you'll find examples in the _examples_ directory, or you can code up this example from scratch by editing the skeleton testcase named _testcase.js_.
 
 We'll start by requiring [legion](https://github.com/lane-webperformance/legion) and [legion-io-fetch](https://github.com/lane-webperformance/legion-io-fetch):
 
