@@ -10,7 +10,7 @@ In this tutorial we will:
 
 ### Getting Started
 
-We'll be using the [legion-starter-pack](https://github.com/lane-webperformance/legion-starter-pack), an npm shrinkwrapped package containing stable versions of all of the tools.
+We'll be using the [legion-starter-pack](https://github.com/lane-webperformance/legion-starter-pack), a "batteries included" package containing stable versions of all of the tools.
 
 	git clone https://github.com/lane-webperformance/legion-starter-pack.git
 
@@ -40,11 +40,11 @@ The next sequence of fluent calls will (1) create a testcase, (2) add a hook to 
 
 	L.create()
 
-	  .before(() => {
+	  .withBeforeTestAction(() => {
 	    server = obstacle.listen(port);
 	  })
 	
-	  .after(() => {
+	  .withAfterTestAction(() => {
 	    server.close();
 	    server = null;
 	  })
